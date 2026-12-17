@@ -284,6 +284,20 @@ details summary::marker{color:var(--coral)}
 .pill.opp{max-width:40vw;overflow:hidden;text-overflow:ellipsis;background:var(--grad);color:var(--dark);border-color:transparent}
 .lnk{background:none;border:0;color:var(--coral);text-decoration:underline;cursor:pointer;font:inherit;padding:0 4px}
 
+/* ---------- онлайн-дуэль ---------- */
+.pbtns{display:grid;gap:10px;justify-items:center;position:relative;z-index:1}
+.promo .lnk{color:#5a1d0a;font-weight:800}
+.hubcnt{margin-top:10px!important;font-weight:800;color:#065f46}
+.ogr{display:grid;gap:8px;margin-top:6px}
+.ogh{display:flex;align-items:baseline;gap:10px;margin:12px 0 2px;font:700 20px var(--serif)}.ogh small{font:700 13px var(--sans);color:var(--mute)}
+.gtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;text-align:left}
+.gt{display:grid;gap:2px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line2);background:#fff;color:var(--ink);cursor:pointer;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.gt b{font:700 18px var(--serif)}.gt small{color:var(--mute);font-size:12px;font-weight:700}
+.gt:hover{border-color:var(--amber);transform:translateY(-2px)}
+.gt.on{background:var(--grad);border-color:transparent;box-shadow:0 8px 20px rgb(240 100 60/.28)}.gt.on small{color:var(--dark)}
+.gt:last-child{grid-column:1/-1;text-align:center}
+.ovl .panel{max-height:94dvh;overflow:auto}
+.panel h2 .cl,.ou .cl{font:800 13px var(--sans);vertical-align:middle}
 /* ---------- турнир ---------- */
 .code{display:inline-block;padding:4px 12px;border-radius:10px;background:var(--soft);font:800 14px var(--sans);letter-spacing:.08em}
 .plist{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
@@ -414,7 +428,7 @@ const MODES=[
  {id:"test",name:"Тест",icon:IC.test,desc:"4 варианта, 30 с на вопрос, оценка и рекомендации",long:"30 секунд на вопрос — в конце оценка и рекомендации"},
  {id:"duel",name:"Дуэль",icon:IC.duel,desc:"Два игрока по очереди, 30 с на вопрос",long:"Игроки по очереди отвечают на одни и те же вопросы"},
  {id:"par",name:"Параллельная дуэль",icon:IC.par,desc:"Оба игрока отвечают одновременно на одном экране",long:"Два игрока отвечают одновременно — кто больше и быстрее"},
- {id:"online",name:"Онлайн-дуэль",icon:IC.net,desc:"Играйте с друзьями из дома: вызов по имени, 30 с на вопрос",long:"Вызов по имени пользователя"},
+ {id:"online",name:"Онлайн-дуэль",icon:IC.net,desc:"Соперник из сети: любой класс 6–11 или вся история сразу, 30 с на вопрос",long:"Вызов игрока из сети"},
  {id:"arena",name:"Онлайн-турнир",icon:IC.cup,desc:"Соревнование всех классов: много игроков онлайн, рейтинг игроков и классов",long:"Много игроков, рейтинг классов"}];
 const app=document.getElementById("app"),$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -430,8 +444,8 @@ let G=null,timerId=null;
 const stopTimer=()=>{clearInterval(timerId);timerId=null;};
 const startTick=f=>{stopTimer();timerId=setInterval(f,100);f();};
 function toast(m){let t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t);}t.textContent=m;clearTimeout(t._h);t._h=setTimeout(()=>t.remove(),2600);}
-function useSubj(k){const s=SUBJ.find(x=>x.k===k)||(k==="all"?ALLS:null),b=BANKS[k];if(!s||!b)return false;S=s;TOPICS=b.topics;RAW=b.q;cfg.subj=k;save();return true;}
-const sname=()=>`${S.g} класс · ${S.name}`;
+function useSubj(k){const s=SUBJ.find(x=>x.k===k)||(k==="all"?ALLS:GS[k]),b=BANKS[k];if(!s||!b)return false;S=s;TOPICS=b.topics;RAW=b.q;cfg.subj=k;save();return true;}
+const sname=()=>S.k==="all"?"Все классы 6–11 · вся история":`${S.g} класс · ${S.name}`;
 const pool=()=>{const t=tsel(),s=t.length?new Set(t):null;return RAW.map((r,i)=>i).filter(i=>!s||s.has(RAW[i][0]));};
 function build(ids){const pos=shuffle(ids.map((_,k)=>k%4));return ids.map((id,k)=>{const r=RAW[id],opts=shuffle(r.slice(3)),c=pos[k];opts.splice(c,0,r[2]);return{id,t:r[0],q:r[1],opts,c};});}
 const grade=p=>p>=86?{n:5,w:"Отлично"}:p>=71?{n:4,w:"Хорошо"}:p>=56?{n:3,w:"Удовл."}:{n:2,w:"Неудовл."};
@@ -446,16 +460,16 @@ function home(){leaveGame();G=null;stopTimer();
   <div class="hero-txt"><p class="eyebrow"><span class="pulse"></span>Частная школа «IDEAL» · 6–11 классы</p>
    <h1>История<br><em>в карточках</em></h1>
    <p class="sub">История древнего мира, Всемирная история и История Узбекистана: ${tot} вопросов по темам учебников. Карточки, тесты, дуэль, параллельная и онлайн-дуэль — на каждый вопрос 30 секунд.</p>
-   <div class="cta"><a class="btn big" href="#tl">Выбрать эпоху <span aria-hidden="true">↓</span></a><p class="author">${IC.scroll}<span>Автор: <b>${AUTHOR}</b></span></p></div>
+   <div class="cta"><a class="btn big" href="#tl">Выбрать эпоху <span aria-hidden="true">↓</span></a><button class="btn big ghost" data-act="hub">${IC.duel} Онлайн-дуэль</button><p class="author">${IC.scroll}<span>Автор: <b>${AUTHOR}</b></span></p></div>
    <dl class="stats"><div><dt data-count="${tot}">${tot}</dt><dd>вопросов</dd></div><div><dt data-count="11">11</dt><dd>учебников</dd></div><div><dt data-count="6">6</dt><dd>классов</dd></div><div><dt>30<small> с</small></dt><dd>на вопрос</dd></div></dl></div>
   <div class="astro">${ASTRO}${LOGO()}</div></div>${SKY}</header>
  <div class="marquee" aria-hidden="true"><div>${mq}${mq}</div></div>
  <main class="wrap">
- <section class="promo">${IC.cup}<div><p class="eyebrow" style="color:#7c2d12">Новое · онлайн</p><h2>Турнир всех классов</h2><p>Соберите учеников 6–11 классов онлайн: одни и те же вопросы, 30 секунд на ответ, живая таблица лидеров и рейтинг классов.</p></div><button class="btn big" data-act="arena">Открыть турнир →</button></section>
+ <section class="promo">${IC.duel}<div><p class="eyebrow" style="color:#7c2d12">Онлайн · вся история 6–11</p><h2>Онлайн-дуэль</h2><p>Все, кто сейчас на сайте, — в одном списке по классам. Выберите соперника, класс (6–11 или «Все классы») и число вопросов — и отправьте вызов.</p><p class="hubcnt" id="hubcnt"></p></div><div class="pbtns"><button class="btn big" data-act="hub">Войти в дуэль →</button><button class="lnk" data-act="arena">Турнир для всего класса</button></div></section>
  <div class="sec" id="tl"><p class="eyebrow">Лента времени</p><h2>Путешествие <em>сквозь эпохи</em></h2><p class="lead">Выберите класс и предмет — от первобытных людей до наших дней.</p></div>
  <div class="tl">${grades.map((g,gi)=>{const ss=SUBJ.filter(s=>s.g===g);return`<section class="era" style="--d:${gi%3}"><span class="num" aria-hidden="true">${ROMAN[g]}</span><div class="era-h"><span class="med">${g}</span><div><h3>${g} класс</h3><p class="when">${GERA[g]}</p></div></div>${ss.map(s=>`<button class="sb ${s.c}" data-act="subj" data-k="${s.k}"><b>${esc(s.name)}</b><span>${esc(s.era)} · ${BANKS[s.k]?BANKS[s.k].q.length:0} вопр.</span></button>`).join("")}</section>`;}).join("")}</div>
  <div class="sec"><p class="eyebrow">Режимы</p><h2>Учись, <em>играй</em>, побеждай</h2></div>
- <div class="feat">${[[IC.cards,"Карточки","Учите вопрос и ответ, отмечайте «Знаю»."],[IC.test,"Тест с оценкой","Оценка от «2» до «5» и рекомендации по темам."],[IC.duel,"Дуэль","Кто решит больше и быстрее — тот победил."],[IC.net,"Онлайн-дуэль","Войдите по имени, выберите друга в сети и вызовите на дуэль."],[IC.rot,"Телефон","Поворачивайте экран: удобный горизонтальный режим."]].map(([i,t,d],k)=>`<article class="ft" style="--d:${k%3}"><span class="mi">${i}</span><h3>${t}</h3><p>${d}</p></article>`).join("")}</div>
+ <div class="feat">${[[IC.cards,"Карточки","Учите вопрос и ответ, отмечайте «Знаю»."],[IC.test,"Тест с оценкой","Оценка от «2» до «5» и рекомендации по темам."],[IC.duel,"Дуэль","Кто решит больше и быстрее — тот победил."],[IC.net,"Онлайн-дуэль","Все в сети — в одном списке. Вызов по любому классу или по всей истории."],[IC.rot,"Телефон","Поворачивайте экран: удобный горизонтальный режим."]].map(([i,t,d],k)=>`<article class="ft" style="--d:${k%3}"><span class="mi">${i}</span><h3>${t}</h3><p>${d}</p></article>`).join("")}</div>
  </main>
  <footer class="foot">Автор: <b>${AUTHOR}</b><br>Частная школа «IDEAL» · вопросы составлены по темам школьной программы по истории</footer>`;}
 
@@ -465,7 +479,7 @@ function subject(){leaveGame();G=null;stopTimer();
  <p class="tip">На каждый вопрос — 30 секунд. На телефоне можно повернуть экран: вопрос слева, ответы справа, а в параллельной дуэли игроки играют на двух половинах экрана.</p></main>
  <footer class="foot">Автор: <b>${AUTHOR}</b> · ${esc(sname())}</footer>`;}
 
-function setup(mode){leaveGame();G=null;stopTimer();cfg.mode=mode;save();if(mode==="online")return onlineSetup();if(mode==="arena")return arenaPage(S.k);
+function setup(mode){leaveGame();G=null;stopTimer();cfg.mode=mode;save();if(mode==="online")return duelHub();if(mode==="arena")return arenaPage(S.k);
  const M=MODES.find(m=>m.id===mode),duel=mode==="duel"||mode==="par";
  const per=TOPICS.map((_,i)=>RAW.filter(r=>r[0]===i).length);
  app.innerHTML=`<div class="top"><div class="wrap topin"><button class="icon" data-act="subj" data-k="${S.k}" aria-label="Назад">${IC.back}</button>${LOGO()}<div><h2>${M.name}</h2><p>${esc(sname())} · ${M.long}</p></div></div></div>
@@ -559,7 +573,7 @@ function recs(A){const N=A.length,ok=A.filter(a=>a.ok).length,pct=ok/N*100,tp=to
  return r;}
 const trow=x=>{const p=Math.round(x.ok/x.n*100);return`<div class="trow"><span>${esc(TOPICS[x.t])}</span><div class="trk"><i style="width:${p}%;background:${p>=86?"var(--ok)":p>=56?"var(--turq)":"var(--bad)"}"></i></div><b>${x.ok}/${x.n}</b></div>`;};
 const topBar=t=>`<div class="top"><div class="wrap topin"><button class="icon" data-act="subj" data-k="${S.k}" aria-label="К предмету">${IC.back}</button>${LOGO()}<div><h2>${t}</h2><p>${esc(sname())} · автор: ${AUTHOR}</p></div></div></div>`;
-const endBtns=(first)=>`<div class="btns">${first}<button class="btn ghost" data-act="subj" data-k="${S.k}">К предмету</button><button class="btn ghost" data-act="home">Все классы</button></div>`;
+const endBtns=(first)=>`<div class="btns">${first}<button class="btn ghost" data-act="subj" data-k="${S.k}">${G&&G.mode==="online"?"К списку игроков":"К предмету"}</button><button class="btn ghost" data-act="home">Все классы</button></div>`;
 function results(){G.screen="res";stopTimer();const A=G.answers,N=A.length,ok=A.filter(a=>a.ok).length,pct=Math.round(ok/N*100),g=grade(pct),time=A.reduce((s,a)=>s+a.time,0),to=A.filter(a=>a.k<0).length;
  const wrong=A.map((a,i)=>({a,q:G.list[i]})).filter(x=>!x.a.ok);G.wrong=wrong.map(x=>x.q.id);
  app.innerHTML=`${topBar("Результаты теста")}<main class="wrap res">
@@ -600,16 +614,16 @@ function netConnect(){NET.starting=false;let fails=0;
  c.on("close",()=>{if(NET.ok){NET.ok=false;paintOnline();}});
  c.on("error",()=>{});
  c.on("reconnect",()=>{if(!NET.ok&&++fails>=2&&NET.c===c&&!NET.game){c.end(true);NET.c=null;NET.users.clear();NET.bi++;netConnect();}});}
-function pubPresence(){if(!NET.ok||!cfg.uname)return;try{NET.c.publish(T+"u/"+uid,JSON.stringify({n:cfg.uname,b:inGame()?1:0,ts:Date.now()}),{retain:true,qos:0});}catch(e){}}
+function pubPresence(){if(!NET.ok||!cfg.uname)return;try{NET.c.publish(T+"u/"+uid,JSON.stringify({n:cfg.uname,c:cfg.cls||"",b:inGame()?1:0,ts:Date.now()}),{retain:true,qos:0});}catch(e){}}
 function netSend(o,to){const g=NET.game,t=to||(g&&g.oppId);if(!NET.ok||!t)return;
- try{NET.c.publish(T+"in/"+t,JSON.stringify(Object.assign({from:uid,name:cfg.uname,room:g&&g.room,r:g&&g.r},o)),{qos:1});}catch(e){}}
+ try{NET.c.publish(T+"in/"+t,JSON.stringify(Object.assign({from:uid,name:cfg.uname,cls:cfg.cls||"",room:g&&g.room,r:g&&g.r},o)),{qos:1});}catch(e){}}
 setInterval(()=>{pubPresence();const now=Date.now();let ch=false;for(const[k,u]of NET.users)if(now-u.ts>80000){NET.users.delete(k);ch=true;}if(ch)paintOnline();},25000);
 addEventListener("pagehide",()=>{try{arLeave();}catch(e){}try{if(NET.game)netSend({type:"leave"});if(NET.ok)NET.c.publish(T+"u/"+uid,"",{retain:true});}catch(e){}});
 function onNet(topic,buf){const s=buf.toString();if(topic.startsWith(T+"t")&&topic.indexOf("/",T.length)===T.length+2)return arNet(topic,s);
  if(topic===T+"who"){if(s!==uid)pubPresence();return;}
  if(topic.startsWith(T+"u/")){const id=topic.slice(T.length+2);if(id===uid||!/^[a-z0-9]{10}$/.test(id))return;
   if(!s){NET.users.delete(id);if(NET.game&&NET.game.oppId===id)oppLeft();}
-  else{try{const u=JSON.parse(s),n=cleanName(u.n),ts=+u.ts||0;if(!n||Date.now()-ts>80000)NET.users.delete(id);else NET.users.set(id,{n,b:!!u.b,ts});}catch(e){}}
+  else{try{const u=JSON.parse(s),n=cleanName(u.n),ts=+u.ts||0;if(!n||Date.now()-ts>80000)NET.users.delete(id);else NET.users.set(id,{n,c:cleanCls(u.c),b:!!u.b,ts});}catch(e){}}
   return paintOnline();}
  let m;try{m=JSON.parse(s);}catch(e){return;}
  if(!m||typeof m.type!=="string"||!/^[a-z0-9]{10}$/.test(m.from||""))return;m.name=cleanName(m.name)||"Игрок";
@@ -631,11 +645,14 @@ const NETH={
  leave:m=>{if(NET.game&&NET.game.room===m.room&&NET.game.oppId===m.from)oppLeft();},
  rematch:m=>{if(NET.game&&NET.game.host&&NET.game.room===m.room&&NET.game.oppId===m.from&&G&&G.screen==="res")hostRound();}};
 function openOvl(html,acts){closeOvl();const d=document.createElement("div");d.className="ovl";d.innerHTML=`<div class="panel" role="dialog" aria-modal="true">${html}</div>`;
- d.addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b&&acts&&acts[b.dataset.o])acts[b.dataset.o]();});document.body.appendChild(d);(d.querySelector(".btn.big")||d.querySelector("button"))?.focus();}
+ d.addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b&&acts&&acts[b.dataset.o])acts[b.dataset.o](b);});document.body.appendChild(d);(d.querySelector(".btn.big")||d.querySelector("button"))?.focus();}
 function closeOvl(){clearInterval(NET.ot);NET.ot=null;document.querySelector(".ovl")?.remove();}
-function paintOnline(){const st=$("ost");if(st){st.textContent=NET.ok?"● в сети":NET.err?"нет связи":"подключение…";st.className="pill "+(NET.ok?"on":"off");}paintRooms();
+function paintOnline(){const st=$("ost");if(st){st.textContent=NET.ok?"● в сети":NET.err?"нет связи":"подключение…";st.className="pill "+(NET.ok?"on":"off");}paintRooms();const hc=$("hubcnt");if(hc)hc.textContent=NET.ok?`● Сейчас в сети: ${NET.users.size+1}`:"";
  const l=$("olist");if(!l)return;const us=[...NET.users.entries()].sort((a,b)=>a[1].n.localeCompare(b[1].n));
- l.innerHTML=!NET.ok?`<p class="note">${esc(NET.err||"Подключаемся к серверу…")}</p>`:us.length?us.map(([id,u],i)=>`<div class="ou" style="animation-delay:${i*.04}s"><span class="dot${u.b?" busy":""}"></span><b>${esc(u.n)}</b><small>${u.b?"в игре":"в сети"}</small><button class="btn" data-act="inv" data-u="${id}"${u.b?" disabled":""}>Вызвать</button></div>`).join(""):`<p class="note">Пока никого нет в сети. Отправьте другу ссылку на сайт — когда он откроет «Онлайн-дуэль», он появится здесь.</p>`;}
+ const grp=u=>{const g=parseInt(u.c);return GRADES.includes(g)?g:u.c==="У"?20:30;},gn={20:"Учителя",30:"Без класса"};
+ const row=([id,u],i)=>`<div class="ou" style="animation-delay:${i*.03}s"><span class="dot${u.b?" busy":""}"></span><b>${esc(u.n)}</b>${u.c?`<small class="cl">${esc(clsName(u.c))}</small>`:""}<small>${u.b?"в игре":"в сети"}</small><button class="btn" data-act="inv" data-u="${id}"${u.b?" disabled":""}>Вызвать</button></div>`;
+ const gs=[...new Set(us.map(([,u])=>grp(u)))].sort((a,b)=>a-b);
+ l.innerHTML=!NET.ok?`<p class="note">${esc(NET.err||"Подключаемся к серверу…")}</p>`:us.length?gs.map(g=>{const m=us.filter(([,u])=>grp(u)===g);return`<div class="ogr"><p class="ogh"><span>${gn[g]||g+" класс"}</span><small>${m.length} в сети</small></p>${m.map(row).join("")}</div>`;}).join(""):`<p class="note">Пока никого нет в сети. Отправьте друзьям ссылку на сайт — кто войдёт в «Онлайн-дуэль», появится здесь.</p>`;}
 function onlineSetup(){cfg.mode="online";save();
  const top=`<div class="top"><div class="wrap topin"><button class="icon" data-act="subj" data-k="${S.k}" aria-label="Назад">${IC.back}</button>${LOGO()}<div><h2>Онлайн-дуэль</h2><p>${esc(sname())} · играйте с друзьями из дома · автор: ${AUTHOR}</p></div></div></div>`;
  if(!cfg.uname){app.innerHTML=top+`<main class="wrap setup"><section><h3>Вход по имени</h3><p class="note">Придумайте имя пользователя — его увидят другие игроки в списке «Сейчас в сети». Пароль не нужен. Лучше не писать полную фамилию.</p><div class="row"><label class="f">Имя пользователя<input type="text" id="uname" maxlength="20" autocomplete="nickname" placeholder="например, Humoyun_7A"></label><button class="btn big" data-act="login">Войти</button></div></section></main>`;$("uname").focus();return;}
@@ -655,7 +672,7 @@ function invite(id){const u=NET.users.get(id);if(!u||!NET.ok)return;if(u.b)retur
  NET.out.t=0;}
 function cancelOut(){const o=NET.out;if(!o)return;NET.out=null;netSend({type:"cxl",room:o.room},o.to);closeOvl();}
 function showInvite(m){const n=Math.max(1,Math.min(+m.n||10,30));NET.inv={room:m.room,from:m.from,name:m.name,subj:m.subj};
- openOvl(`<p class="kicker">Вызов на дуэль</p><h2>${esc(m.name)}</h2><p>вызывает вас на онлайн-дуэль:<br><b>${esc(String(m.sname||"").slice(0,70))}</b> · ${n} ${plural(n,"вопрос","вопроса","вопросов")} · 30 с на вопрос</p><p class="note" id="ovt">Автоотказ через 30 с</p><div class="btns"><button class="btn ghost" data-o="dec">Отклонить</button><button class="btn big" data-o="acc">Принять</button></div>`,{acc:acceptInv,dec:declineInv});
+ openOvl(`<p class="kicker">Вызов на дуэль</p><h2>${esc(m.name)}${m.cls?` <small class="cl">${esc(clsName(cleanCls(m.cls)))}</small>`:""}</h2><p>вызывает вас на онлайн-дуэль:<br><b>${esc(String(m.sname||"").slice(0,70))}</b> · ${n} ${plural(n,"вопрос","вопроса","вопросов")} · 30 с на вопрос</p><p class="note" id="ovt">Автоотказ через 30 с</p><div class="btns"><button class="btn ghost" data-o="dec">Отклонить</button><button class="btn big" data-o="acc">Принять</button></div>`,{acc:acceptInv,dec:declineInv});
  let left=30;NET.ot=setInterval(()=>{left--;const e=$("ovt");if(e)e.textContent=`Автоотказ через ${left} с`;if(left<=0)declineInv();},1000);}
 function declineInv(){const v=NET.inv;if(!v)return;NET.inv=null;netSend({type:"dec",room:v.room},v.from);closeOvl();}
 function acceptInv(){const v=NET.inv;if(!v)return;NET.inv=null;
@@ -676,7 +693,7 @@ function onlineCount(){if(G.counting)return;G.counting=true;const g=G;let n=3;co
 function updOpp(){const e=$("opp");if(e)e.textContent=oppTxt();}
 function oppLeft(){const g=NET.game;if(!g||g.left)return;g.left=true;if(!G||G.mode!=="online"||!G.opp)return;G.opp.left=true;updOpp();
  if(G.screen==="res")return;toast("Соперник вышел из игры");
- if(G.screen==="ready"){stopTimer();app.innerHTML=`<div class="center"><div class="panel">${LOGO()}<h2>Соперник вышел</h2><p>Дуэль не состоялась. Вызовите другого игрока.</p><div class="btns"><button class="btn" data-act="mode" data-m="online">К списку игроков</button><button class="btn ghost" data-act="home">Все классы</button></div></div></div>`;G.screen="res";}
+ if(G.screen==="ready"){stopTimer();app.innerHTML=`<div class="center"><div class="panel">${LOGO()}<h2>Соперник вышел</h2><p>Дуэль не состоялась. Вызовите другого игрока.</p><div class="btns"><button class="btn" data-act="hub">К списку игроков</button><button class="btn ghost" data-act="home">Все классы</button></div></div></div>`;G.screen="res";}
  else if(G.finished&&!G.opp.done)results();}
 function onlineDone(){stopTimer();G.finished=true;G.screen="wait";const N=G.list.length,ok=G.answers.filter(a=>a.ok).length;
  netSend({type:"done",ids:G.list.map(q=>q.id),ans:G.answers.map(a=>[a.k,a.ok?1:0,Math.round(a.time*100)/100])});
@@ -687,13 +704,16 @@ function onlineRes(){const d=G.opp.done,N=G.list.length,ans=Array.isArray(d.ans)
  const list=ids.map(id=>({id,t:RAW[id][0],q:RAW[id][1],opts:[RAW[id][2]],c:0}));
  const answers=list.map((q,i)=>{const a=Array.isArray(ans[i])?ans[i]:[-1,0,LIMIT];return{id:q.id,t:q.t,k:+a[0],ok:!!a[1],time:Math.min(LIMIT,Math.max(0,+a[2]||0))};});
  G.players=[{name:G.me,answers:G.answers,list:G.list},{name:G.opp.name,answers,list}];duelResults();pubPresence();}
-function onlineAgain(){const g=NET.game;if(!g||g.left||!NET.ok){toast("Соперник уже вышел — выберите игрока заново");return setup("online");}
+function onlineAgain(){const g=NET.game;if(!g||g.left||!NET.ok){toast("Соперник уже вышел — выберите игрока заново");return duelHub();}
  if(g.host)hostRound();else{netSend({type:"rematch"});toast("Запрос на реванш отправлен");}}
 function leaveGame(){arLeave();const g=NET.game;if(!g)return;clearTimeout(g.wt);if(!g.left)netSend({type:"leave"});NET.game=null;setTimeout(pubPresence,0);}
 
 /* ---------- Онлайн-турнир: много игроков, общие вопросы, рейтинг игроков и классов ---------- */
 const ALLS={k:"all",g:"6–11",c:"all",name:"Все классы",era:"вопросы из всех учебников 6–11 классов"};
-(()=>{if(BANKS.all)return;const tp=[],q=[];SUBJ.forEach(s=>{const b=BANKS[s.k];if(!b)return;const o=tp.length;b.topics.forEach(t=>tp.push(`${s.g} кл. · ${t}`));b.q.forEach(r=>q.push([r[0]+o].concat(r.slice(1))));});BANKS.all={topics:tp,q};})();
+const SHORT={uz:"Узбекистан",vi:"Всемирная",idm:"Древний мир"},GRADES=[6,7,8,9,10,11],GS={};
+(()=>{const mk=(list,pre)=>{const tp=[],q=[];list.forEach(s=>{const b=BANKS[s.k];if(!b)return;const o=tp.length;b.topics.forEach(t=>tp.push(pre(s)+t));b.q.forEach(r=>q.push([r[0]+o].concat(r.slice(1))));});return{topics:tp,q};};
+ if(!BANKS.all)BANKS.all=mk(SUBJ,s=>`${s.g} кл. · ${SHORT[s.c]} · `);
+ GRADES.forEach(g=>{const l=SUBJ.filter(s=>s.g===g);GS["g"+g]={k:"g"+g,g,c:"g",name:l.length>1?"История: все учебники":l[0].name,era:l.map(s=>SHORT[s.c]).join(" + ")};if(!BANKS["g"+g])BANKS["g"+g]=mk(l,s=>l.length>1?SHORT[s.c]+" · ":"");});})();
 const AT={l:T+"tl/",r:T+"tr/",b:T+"tb/"};
 const AR={rooms:new Map(),room:null,host:false,play:true,H:null,board:null,started:false,view:"",hb:0,jt:0,closed:false,wt:0};
 const cleanCls=s=>String(s??"").replace(/[^0-9A-Za-zА-Яа-яЁё]/g,"").slice(0,4);
@@ -713,10 +733,14 @@ function paintRooms(){const l=$("arooms");if(!l)return;const now=Date.now(),rs=[
  l.innerHTML=!NET.ok?`<p class="note">${esc(NET.err||"Подключаемся к серверу…")}</p>`:rs.length?rs.map(([id,r],i)=>`<div class="ou" style="animation-delay:${i*.04}s"><span class="dot${r.st==="lobby"?"":" busy"}"></span><b>${esc(r.n)}${r.c?" · "+esc(r.c==="У"?"учитель":r.c):""}</b><small>${esc(srcName(r.src))} · ${qWord(r.cnt)} · ${r.np} ${plural(r.np,"игрок","игрока","игроков")}${r.st==="lobby"?"":" · идёт"}</small><button class="btn" data-act="ajoin" data-r="${id}"${r.st==="lobby"?"":" disabled"}>Войти</button></div>`).join(""):`<p class="note">Открытых турниров пока нет. Создайте свой — ученики увидят его здесь.</p>`;}
 const arTop=(t,sub)=>`<div class="top"><div class="wrap topin"><button class="icon" data-act="${AR.view==="home"?"home":"arena"}" aria-label="Назад">${IC.back}</button>${LOGO()}<div><h2>${t}</h2><p>${sub||"Соревнование всех классов"} · автор: ${AUTHOR}</p></div></div></div>`;
 function arenaPage(pre){leaveGame();G=null;stopTimer();closeOvl();AR.view="home";AR.closed=false;
- if(!cfg.uname||!cfg.cls){const g=(cfg.cls||"").match(/^\d+/),L=(cfg.cls||"").replace(/^\d+/,"");AR.view="home";
-  app.innerHTML=arTop("Онлайн-турнир","Вход для участников")+`<main class="wrap setup"><section><h3>Кто вы?</h3><p class="note">Имя и класс увидят другие участники в таблице турнира. Пароль не нужен. Лучше не писать полную фамилию.</p><div class="row"><label class="f">Имя<input type="text" id="uname" maxlength="20" autocomplete="nickname" placeholder="например, Humoyun" value="${esc(cfg.uname||"")}"></label><label class="f">Класс<select id="acg">${[6,7,8,9,10,11].map(n=>`<option${g&&+g[0]===n?" selected":""}>${n}</option>`).join("")}<option value="У"${g?"":(cfg.cls==="У"?" selected":"")}>Учитель</option></select></label><label class="f">Буква<select id="acl">${["","А","Б","В","Г","Д","Е"].map(x=>`<option value="${x}"${L===x?" selected":""}>${x||"—"}</option>`).join("")}</select></label><button class="btn big" data-act="alogin">Войти</button></div></section></main>`;$("uname").focus();return;}
+ if(!cfg.uname||!cfg.cls){LNEXT="arena";app.innerHTML=arTop("Онлайн-турнир","Вход для участников")+loginSec();$("uname").focus();return;}
  netStart();const src=pre||cfg.asrc||"all";
- app.innerHTML=arTop("Онлайн-турнир")+`<main class="wrap setup">
+ app.innerHTML=arenaHTML(src);paintOnline();paintRooms();}
+let LNEXT="arena";
+const clsName=c=>c==="У"?"учитель":c;
+function loginSec(){const g=(cfg.cls||"").match(/^\d+/),L=(cfg.cls||"").replace(/^\d+/,"");
+ return`<main class="wrap setup"><section><h3>Кто вы?</h3><p class="note">Имя и класс увидят другие игроки в списке «Сейчас в сети». Пароль не нужен. Лучше не писать полную фамилию.</p><div class="row"><label class="f">Имя<input type="text" id="uname" maxlength="20" autocomplete="nickname" placeholder="например, Humoyun" value="${esc(cfg.uname||"")}"></label><label class="f">Класс<select id="acg">${[6,7,8,9,10,11].map(n=>`<option${g&&+g[0]===n?" selected":""}>${n}</option>`).join("")}<option value="У"${g?"":(cfg.cls==="У"?" selected":"")}>Учитель</option></select></label><label class="f">Буква<select id="acl">${["","А","Б","В","Г","Д","Е"].map(x=>`<option value="${x}"${L===x?" selected":""}>${x||"—"}</option>`).join("")}</select></label><button class="btn big" data-act="alogin">Войти</button></div></section></main>`;}
+function arenaHTML(src){return arTop("Онлайн-турнир")+`<main class="wrap setup">
   <section class="row"><p class="me">Вы вошли как <b>${esc(cfg.uname)}</b> · ${esc(cfg.cls==="У"?"учитель":cfg.cls+" класс")}<button class="lnk" data-act="alogout">сменить</button></p><span class="pill" id="ost"></span></section>
   <section><h3>Создать турнир</h3><p class="note">Вы — ведущий. Ученики из любых классов войдут в ваш турнир из списка «Открытые турниры». Все получат одни и те же вопросы (в своём порядке), 30 секунд на вопрос.</p>
    <div class="row" style="margin-top:14px"><label class="f">Вопросы<select id="asrc"><option value="all"${src==="all"?" selected":""}>Все классы 6–11 (вперемешку)</option>${SUBJ.map(s=>`<option value="${s.k}"${src===s.k?" selected":""}>${s.g} кл. · ${esc(s.name)}</option>`).join("")}</select></label>
@@ -724,8 +748,28 @@ function arenaPage(pre){leaveGame();G=null;stopTimer();closeOvl();AR.view="home"
    <label class="chk"><input type="checkbox" id="aplay"${cfg.cls==="У"?"":" checked"}> Я тоже участвую</label>
    <button class="btn big" data-act="acreate">Создать турнир</button></div></section>
   <section><h3>Открытые турниры</h3><div id="arooms" class="olist"></div></section>
-  <section><h3>Как это работает</h3><ul class="rec"><li>Ведущий (учитель или ученик) создаёт турнир и нажимает «Начать», когда все собрались.</li><li>Побеждает тот, кто ответит верно на большее число вопросов; при равенстве — кто быстрее.</li><li>В конце — пьедестал, таблица всех игроков и рейтинг классов по среднему результату.</li></ul></section></main>`;
- paintOnline();paintRooms();}
+  <section><h3>Как это работает</h3><ul class="rec"><li>Ведущий (учитель или ученик) создаёт турнир и нажимает «Начать», когда все собрались.</li><li>Побеждает тот, кто ответит верно на большее число вопросов; при равенстве — кто быстрее.</li><li>В конце — пьедестал, таблица всех игроков и рейтинг классов по среднему результату.</li></ul></section></main>`;}
+
+/* ---------- Онлайн-дуэль: общий раздел, все в сети по классам ---------- */
+function duelHub(){leaveGame();G=null;stopTimer();closeOvl();AR.view="hub";
+ const top=`<div class="top"><div class="wrap topin"><button class="icon" data-act="home" aria-label="На главную">${IC.back}</button>${LOGO()}<div><h2>Онлайн-дуэль</h2><p>Вся история 6–11 классов · соперники в сети · автор: ${AUTHOR}</p></div></div></div>`;
+ if(!cfg.uname||!cfg.cls){LNEXT="hub";app.innerHTML=top+loginSec();$("uname").focus();return;}
+ netStart();
+ app.innerHTML=top+`<main class="wrap setup">
+  <section class="row"><p class="me">Вы: <b>${esc(cfg.uname)}</b> · ${esc(cfg.cls==="У"?"учитель":cfg.cls+" класс")}<button class="lnk" data-act="alogout">сменить</button></p><span class="pill" id="ost"></span></section>
+  <section><h3>Сейчас в сети</h3><p class="note">Нажмите «Вызвать» рядом с игроком, выберите класс (6–11 или «Все классы») и число вопросов. Если соперник примет вызов, дуэль начнётся сразу: у каждого свои вопросы, 30 секунд на вопрос.</p><div id="olist" class="olist"></div></section>
+  <section><h3>Правила</h3><ul class="rec"><li>«6 класс», «7 класс» … — вопросы из всех учебников этого класса (История Узбекистана и Всемирная история).</li><li>«Все классы» — вопросы из всех 11 учебников, с 6 по 11 класс.</li><li>Побеждает тот, кто ответит верно на большее число вопросов; при равенстве — кто быстрее.</li></ul></section></main>`;
+ paintOnline();}
+function invPick(id){const u=NET.users.get(id);if(!u||!NET.ok)return;if(u.b)return toast(u.n+" сейчас в игре");
+ const og=parseInt(u.c)||parseInt(cfg.cls);let sel=GRADES.includes(og)?String(og):"all",cnt=["10","20","30"].includes(cfg.count)?cfg.count:"10";
+ const key=g=>g==="all"?"all":"g"+g;
+ const tile=g=>{const b=BANKS[key(String(g))],books=g==="all"?SUBJ.length:SUBJ.filter(s=>s.g===g).length;return`<button class="gt${sel===String(g)?" on":""}" data-o="pick" data-g="${g}"><b>${g==="all"?"Все классы":g+" класс"}</b><small>${books} ${plural(books,"учебник","учебника","учебников")} · ${b?b.q.length:0} вопр.</small></button>`;};
+ const html=()=>`<p class="kicker">Вызов на дуэль</p><h2>${esc(u.n)}${u.c?` <small class="cl">${esc(clsName(u.c))}</small>`:""}</h2><p class="note">По какому классу будут вопросы?</p><div class="gtiles">${GRADES.map(tile).join("")}${tile("all")}</div>
+  <label class="f" style="justify-items:center">Количество вопросов<select id="icnt">${["10","20","30"].map(v=>`<option${cnt===v?" selected":""}>${v}</option>`).join("")}</select></label>
+  <p class="note"><b>Выбрано:</b> ${sel==="all"?"Все классы 6–11 · вся история":sel+" класс · "+GS["g"+sel].era} · 30 с на вопрос</p>
+  <div class="btns"><button class="btn ghost" data-o="close">Отмена</button><button class="btn big" data-o="send">Отправить вызов</button></div>`;
+ openOvl(html(),{pick:b=>{cnt=$("icnt").value;sel=b.dataset.g;const e=document.querySelector(".ovl .panel");if(e)e.innerHTML=html();},close:closeOvl,
+  send:()=>{cfg.count=$("icnt").value;save();closeOvl();if(!useSubj(key(sel)))return;invite(id);}});}
 function arLeave(){const room=AR.room;clearInterval(AR.hb);clearInterval(AR.jt);clearTimeout(AR.wt);
  if(room){if(AR.host){const H=AR.H;if(H){clearTimeout(H.end);clearTimeout(H.pt);}arPub(AT.l+room,null,true);arPub(AT.b+room,null,true);try{NET.c.unsubscribe(AT.r+room);}catch(e){}}
   else{arSend({type:"leave"});try{NET.c.unsubscribe(AT.b+room);}catch(e){}}}
@@ -813,18 +857,18 @@ function arFinal(){const b=AR.board;if(!b)return arenaPage();AR.view="final";sto
 setInterval(()=>{const now=Date.now();let ch=false;for(const[k,r]of AR.rooms)if(now-r.ts>90000){AR.rooms.delete(k);ch=true;}if(ch)paintRooms();},20000);
 
 const ACT={
- arena:()=>arenaPage(),
- alogin:()=>{const v=cleanName($("uname").value).replace(/\s+/g," ");if(v.length<2)return toast("Имя — от 2 до 20 символов");const g=$("acg").value;cfg.uname=v;cfg.cls=g==="У"?"У":g+$("acl").value;save();pubPresence();arenaPage();},
- alogout:()=>{cfg.cls="";save();arenaPage();},
+ arena:()=>arenaPage(),hub:()=>duelHub(),
+ alogin:()=>{const v=cleanName($("uname").value).replace(/\s+/g," ");if(v.length<2)return toast("Имя — от 2 до 20 символов");const g=$("acg").value;cfg.uname=v;cfg.cls=g==="У"?"У":g+$("acl").value;save();pubPresence();(LNEXT==="hub"?duelHub:arenaPage)();},
+ alogout:()=>{cfg.cls="";save();(AR.view==="hub"?duelHub:arenaPage)();},
  acreate:()=>{if(arCreate()){arLobby();hostPub(true);}},
  ajoin:b=>arJoin(b.dataset.r),astart:()=>arStart(),
  aend:()=>{const H=AR.H;if(H&&H.st==="run"){H.st="end";clearTimeout(H.end);hostPub(true);}},
- home:()=>home(),subj:b=>{if(useSubj(b.dataset.k))subject();},mode:b=>setup(b.dataset.m),start:()=>start(),again:()=>cfg.mode==="online"?onlineAgain():start(),
+ home:()=>home(),subj:b=>{const k=b.dataset.k;if(k==="all"||GS[k])return duelHub();if(useSubj(k))subject();},mode:b=>setup(b.dataset.m),start:()=>start(),again:()=>cfg.mode==="online"?onlineAgain():start(),
  login:()=>{const v=cleanName($("uname").value).replace(/\s+/g," ");if(v.length<2)return toast("Имя — от 2 до 20 символов");cfg.uname=v;save();onlineSetup();pubPresence();try{if(NET.ok)NET.c.publish(T+"who",uid);}catch(e){}},
  logout:()=>{cfg.uname="";save();try{if(NET.ok)NET.c.publish(T+"u/"+uid,"",{retain:true});}catch(e){}onlineSetup();},
- inv:b=>invite(b.dataset.u),rot:()=>landscape(),
+ inv:b=>invPick(b.dataset.u),rot:()=>landscape(),
  chip:b=>{const t=b.dataset.t;let s=new Set(tsel());if(t==="all")s=new Set();else{const n=+t;s.has(n)?s.delete(n):s.add(n);if(s.size===TOPICS.length)s=new Set();}cfg.topics[S.k]=[...s].sort((x,y)=>x-y);save();paintChips();},
- exit:b=>{if(b.classList.contains("arm"))return G&&G.mode==="arena"?arenaPage():subject();b.classList.add("arm");toast("Нажмите ещё раз, чтобы выйти");setTimeout(()=>b.classList.remove("arm"),2500);},
+ exit:b=>{if(b.classList.contains("arm"))return G&&G.mode==="arena"?arenaPage():G&&G.mode==="online"?duelHub():subject();b.classList.add("arm");toast("Нажмите ещё раз, чтобы выйти");setTimeout(()=>b.classList.remove("arm"),2500);},
  opt:b=>G.screen==="par"?parPick(+b.dataset.p,+b.dataset.k):answer(+b.dataset.k),
  nx:()=>next(),go:()=>renderQ(),parGo:()=>countdown(),
  flip:()=>{G.flip=!G.flip;$("card").classList.toggle("on",G.flip);if(G.flip){stopTimer();}},
@@ -842,7 +886,7 @@ addEventListener("keydown",e=>{if(!G||e.target.matches("input,select,textarea")|
  if(G.screen==="q"){const m={"1":0,"2":1,"3":2,"4":3,a:0,b:1,c:2,d:3};if(!G.locked&&k in m)answer(m[k]);else if(G.locked&&(k==="enter"||k===" ")&&$("nx")){e.preventDefault();next();}}
  else if(G.screen==="par"){const m={"1":[0,0],"2":[0,1],"3":[0,2],"4":[0,3],"7":[1,0],"8":[1,1],"9":[1,2],"0":[1,3]};if(k in m)parPick(...m[k]);}
  else if(G.screen==="study"){if(k===" "||k==="enter"){e.preventDefault();ACT.flip();}else if(k==="arrowright")studyStep();else if(k==="arrowleft")ACT.prev();}});
-const boot=d=>{if(d&&d.cfg)Object.assign(cfg,d.cfg);home();};
+const boot=d=>{if(d&&d.cfg)Object.assign(cfg,d.cfg);home();setTimeout(()=>{if(cfg.uname&&cfg.cls)netStart();},1500);};
 const h=window.claude?.hot;h?.snapshot?.(()=>({cfg}));h?.ready?h.ready(boot):boot(h?.data??{});
 }
 </script>

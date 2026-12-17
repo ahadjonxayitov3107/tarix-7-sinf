@@ -187,7 +187,52 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
  .flip{height:calc(100dvh - 120px)}
  .par{padding:6px;gap:6px}.side{padding:6px;gap:5px}.side .opt{min-height:40px;font-size:14px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- анимации ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes okpulse{0%{box-shadow:0 0 0 0 rgb(31 157 85/.7)}100%{box-shadow:0 0 0 16px rgb(31 157 85/0)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+@keyframes zoomnum{0%{transform:scale(2.4);opacity:0}40%{opacity:1}100%{transform:scale(1)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgb(240 180 41/0))}50%{filter:drop-shadow(0 0 10px rgb(240 180 41/.8))}}
+#app>*{animation:fade .35s ease both}
+.hero .slogo{animation:pop .7s .1s both,floaty 5s 1s ease-in-out infinite}
+.hero h1,.hero .kicker,.hero .sub,.hero .author{animation:rise .7s both}
+.hero .kicker{animation-delay:.15s}.hero h1{animation-delay:.25s}.hero .sub{animation-delay:.35s}.hero .author{animation-delay:.45s}
+.hero h1 em{background:linear-gradient(90deg,var(--gold) 0%,#fff3c4 50%,var(--gold) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+.stars{position:absolute;inset:0;pointer-events:none;z-index:0}
+.stars i{position:absolute;width:14px;height:14px;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:twinkle 3s ease-in-out infinite}
+.sky{animation:rise 1s .2s both}
+.sky .dome{animation:glow 4s ease-in-out infinite}
+.era,.mode,.feat div,.chip,.trow,.pc{animation:rise .55s both;animation-delay:calc(var(--d,0)*70ms)}
+.med::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px dashed rgb(240 180 41/.7);animation:spin 14s linear infinite}
+.era{transition:transform .25s,box-shadow .25s}.era:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgb(80 60 20/.18)}
+.btn{transition:transform .15s,box-shadow .15s,filter .15s}.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px rgb(18 58 107/.25)}.btn:active:not(:disabled){transform:scale(.97)}
+.mode:hover .mi,.feat div:hover .mi{animation:beat .5s}
+.qcard,.flip{animation:pop .45s both}
+.opts .opt{animation:rise .4s both}
+.opts .opt:nth-child(2){animation-delay:.06s}.opts .opt:nth-child(3){animation-delay:.12s}.opts .opt:nth-child(4){animation-delay:.18s}
+.opt{transition:transform .15s,border-color .15s,background .2s}.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt.ok{animation:okpulse .8s ease-out}
+.opt.bad{animation:shake .45s}
+.opt.pick{animation:beat .4s}
+.tbar i{transition:width .1s linear}
+.time.warn{background:var(--bad);animation:beat .8s ease-in-out infinite}
+.grade{animation:pop .8s both}
+.trk i{animation:grow 1s .2s both}@keyframes grow{from{width:0}}
+.win svg{animation:floaty 2.4s ease-in-out infinite,glow 2.4s ease-in-out infinite}
+.panel{animation:pop .5s both}
+.cd{animation:zoomnum .7s both}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.confetti i{position:absolute;top:0;width:10px;height:16px;border-radius:2px;animation:fall linear both}
+.fb{animation:pop .35s both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.hero h1 em{color:var(--gold)}}
 </style>
 </head>
 <body>
@@ -219,7 +264,7 @@ const SKY=`<svg class="sky" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMax
 <rect x="330" y="62" width="120" height="48"/><rect x="460" y="20" width="18" height="90"/><rect x="455" y="13" width="28" height="9"/><rect x="530" y="40" width="140" height="70"/><rect x="722" y="20" width="18" height="90"/><rect x="717" y="13" width="28" height="9"/>
 <rect x="750" y="62" width="120" height="48"/><rect x="928" y="30" width="16" height="80"/><rect x="924" y="24" width="24" height="8"/><rect x="954" y="52" width="150" height="58"/><rect x="1114" y="30" width="16" height="80"/><rect x="1110" y="24" width="24" height="8"/></g>
 <g fill="#06193a"><path d="M146 110V82a25 25 0 0 1 50 0v28z"/><path d="M570 110V74a30 30 0 0 1 60 0v36z"/><path d="M1004 110V82a25 25 0 0 1 50 0v28z"/><path d="M360 110V90a10 10 0 0 1 20 0v20zM400 110V90a10 10 0 0 1 20 0v20zM780 110V90a10 10 0 0 1 20 0v20zM820 110V90a10 10 0 0 1 20 0v20z"/></g>
-<g fill="#14a39a"><path d="M150 52a21 25 0 0 1 42 0z"/><path d="M560 40a40 40 0 0 1 80 0z"/><path d="M1008 52a21 25 0 0 1 42 0z"/><path d="M365 62a25 22 0 0 1 50 0z"/><path d="M785 62a25 22 0 0 1 50 0z"/></g>
+<g fill="#14a39a" class="dome"><path d="M150 52a21 25 0 0 1 42 0z"/><path d="M560 40a40 40 0 0 1 80 0z"/><path d="M1008 52a21 25 0 0 1 42 0z"/><path d="M365 62a25 22 0 0 1 50 0z"/><path d="M785 62a25 22 0 0 1 50 0z"/></g>
 <g fill="#f0b429"><rect x="76" y="18" width="4" height="7"/><rect x="262" y="18" width="4" height="7"/><rect x="467" y="6" width="4" height="8"/><rect x="729" y="6" width="4" height="8"/><rect x="598" y="-2" width="4" height="9"/><rect x="934" y="18" width="4" height="7"/><rect x="1120" y="18" width="4" height="7"/><rect x="96" y="58" width="150" height="3"/><rect x="530" y="48" width="140" height="3"/><rect x="954" y="58" width="150" height="3"/></g></svg>`;
 const I=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const IC={cards:I('<rect x="3" y="7" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/>'),test:I('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'),duel:I('<path d="M4 4l10 10M20 4L10 14"/><path d="M7 15l-3 3 2 2 3-3M17 15l3 3-2 2-3-3"/>'),par:I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>'),x:I('<path d="M6 6l12 12M18 6L6 18"/>'),back:I('<path d="M15 18l-6-6 6-6"/>'),rot:I('<rect x="4" y="8" width="16" height="10" rx="2"/><path d="M8 4h6a4 4 0 0 1 4 4"/><path d="M16 6l2 2 2-2"/>'),cup:I('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/>'),clock:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),scroll:I('<path d="M6 4h11a3 3 0 0 1 0 6H8"/><path d="M6 4a3 3 0 0 0 0 6h2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/>')};
@@ -253,17 +298,18 @@ const total=()=>SUBJ.reduce((n,s)=>n+(BANKS[s.k]?BANKS[s.k].q.length:0),0);
 
 function home(){G=null;stopTimer();
  const grades=[6,7,8,9,10,11];
- app.innerHTML=`<header class="hero"><div class="wrap hero-in">${LOGO()}<div><p class="kicker">Частная школа «IDEAL» · 6–11 классы</p><h1>История <em>в карточках</em></h1><p class="sub">История древнего мира, Всемирная история и История Узбекистана: ${total()} вопросов по темам учебников. Карточки, тесты, дуэль и параллельная дуэль — на каждый вопрос 30 секунд.</p><p class="author">${IC.scroll}<span>Автор: <b>${AUTHOR}</b></span></p></div></div>${SKY}</header>
+ const stars=Array.from({length:18},(_,i)=>`<i style="left:${(i*53+7)%97}%;top:${(i*37+11)%70}%;animation-delay:${(i*0.37%3).toFixed(2)}s;width:${8+(i*5)%10}px;height:${8+(i*5)%10}px"></i>`).join("");
+ app.innerHTML=`<header class="hero"><div class="stars" aria-hidden="true">${stars}</div><div class="wrap hero-in">${LOGO()}<div><p class="kicker">Частная школа «IDEAL» · 6–11 классы</p><h1>История <em>в карточках</em></h1><p class="sub">История древнего мира, Всемирная история и История Узбекистана: ${total()} вопросов по темам учебников. Карточки, тесты, дуэль и параллельная дуэль — на каждый вопрос 30 секунд.</p><p class="author">${IC.scroll}<span>Автор: <b>${AUTHOR}</b></span></p></div></div>${SKY}</header>
  <main class="wrap">
  <div class="sec"><h2>Лента времени</h2></div><p class="lead">Выберите класс и предмет — от первобытных людей до наших дней.</p>
- <div class="tl">${grades.map(g=>{const ss=SUBJ.filter(s=>s.g===g);return`<section class="era"><span class="med">${ROMAN[g]}</span><h3>${g} класс</h3><p class="when">${GERA[g]}</p>${ss.map(s=>`<button class="sb ${s.c}" data-act="subj" data-k="${s.k}"><b>${esc(s.name)}</b><span>${esc(s.era)} · ${BANKS[s.k]?BANKS[s.k].q.length:0} вопр.</span></button>`).join("")}</section>`;}).join("")}</div>
+ <div class="tl">${grades.map((g,gi)=>{const ss=SUBJ.filter(s=>s.g===g);return`<section class="era" style="--d:${gi}"><span class="med">${ROMAN[g]}</span><h3>${g} класс</h3><p class="when">${GERA[g]}</p>${ss.map(s=>`<button class="sb ${s.c}" data-act="subj" data-k="${s.k}"><b>${esc(s.name)}</b><span>${esc(s.era)} · ${BANKS[s.k]?BANKS[s.k].q.length:0} вопр.</span></button>`).join("")}</section>`;}).join("")}</div>
  <div class="feat">${[[IC.cards,"Карточки","Учите вопрос и ответ, отмечайте «Знаю»."],[IC.test,"Тест с оценкой","Оценка от «2» до «5» и рекомендации по темам."],[IC.duel,"Дуэль","Кто решит больше и быстрее — тот победил."],[IC.rot,"Телефон","Поворачивайте экран: удобный горизонтальный режим."]].map(([i,t,d])=>`<div><span class="mi">${i}</span><p><b>${t}</b>${d}</p></div>`).join("")}</div>
  </main>
  <footer class="foot">Автор: <b>${AUTHOR}</b> · Частная школа «IDEAL» · вопросы составлены по темам школьной программы по истории</footer>`;}
 
 function subject(){G=null;stopTimer();
  app.innerHTML=`<div class="top"><div class="wrap topin"><button class="icon" data-act="home" aria-label="К ленте времени">${IC.back}</button>${LOGO()}<div><h2>${esc(sname())}</h2><p>${esc(S.era)} · ${TOPICS.length} ${plural(TOPICS.length,"тема","темы","тем")}, ${RAW.length} ${plural(RAW.length,"вопрос","вопроса","вопросов")} · автор: ${AUTHOR}</p></div></div></div>
- <main class="wrap"><div class="modes">${MODES.map(m=>`<button class="mode" data-act="mode" data-m="${m.id}"><span class="mi">${m.icon}</span><b>${m.name}</b><span>${m.desc}</span></button>`).join("")}</div>
+ <main class="wrap"><div class="modes">${MODES.map((m,mi)=>`<button class="mode" style="--d:${mi}" data-act="mode" data-m="${m.id}"><span class="mi">${m.icon}</span><b>${m.name}</b><span>${m.desc}</span></button>`).join("")}</div>
  <p class="tip">На каждый вопрос — 30 секунд. На телефоне можно повернуть экран: вопрос слева, ответы справа, а в параллельной дуэли игроки играют на двух половинах экрана.</p></main>
  <footer class="foot">Автор: <b>${AUTHOR}</b> · ${esc(sname())}</footer>`;}
 
@@ -288,7 +334,10 @@ function start(){const ids=pool();if(!ids.length)return toast("Выберите 
 function launch(mode,list){
  if(mode==="study"){G={mode,list,i:0,flip:false,known:new Set(),unk:new Set()};return renderStudy();}
  if(mode==="test"){G={mode,list,i:0,answers:[],limit:LIMIT};return renderQ();}
- const players=[{name:(cfg.p1||"").trim()||"Игрок 1",answers:[]},{name:(cfg.p2||"").trim()||"Игрок 2",answers:[]}];
+ const n=list.length,ids0=list.map(q=>q.id);let ids1;
+ if(mode==="par"){const rest=shuffle(pool().filter(i=>!ids0.includes(i)));ids1=rest.slice(0,n);if(ids1.length<n)ids1=ids1.concat(shuffle(ids0).slice(0,n-ids1.length));ids1=shuffle(ids1);}
+ else ids1=shuffle(ids0);
+ const players=[{name:(cfg.p1||"").trim()||"Игрок 1",answers:[],list},{name:(cfg.p2||"").trim()||"Игрок 2",answers:[],list:build(ids1)}];
  G={mode,list,i:0,players,cur:0,limit:LIMIT};mode==="duel"?handover():parReady();}
 
 function renderStudy(){G.screen="study";const q=G.list[G.i],N=G.list.length;
@@ -315,7 +364,10 @@ function renderQ(){G.screen="q";const q=G.list[G.i],N=G.list.length,ok=curAns().
  <div class="after" id="after"></div></div>`;
  G.locked=false;G.qStart=performance.now();const lim=G.limit;
  startTick(()=>{const el=(performance.now()-G.qStart)/1000,tm=$("tm"),tb=$("tb");if(!tm)return;
-  const r=Math.max(0,lim-el);tm.textContent=Math.ceil(r)+" с";tb.style.width=r/lim*100+"%";tb.classList.toggle("warn",r<=10);if(r<=0)answer(-1);});}
+  const r=Math.max(0,lim-el);tm.textContent=Math.ceil(r)+" с";tb.style.width=r/lim*100+"%";tb.classList.toggle("warn",r<=10);tm.classList.toggle("warn",r<=10);if(r<=0)answer(-1);});}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("div");c.className="confetti";const col=["#f0b429","#14a39a","#123a6b","#d64545","#1f9d55","#fff3c4"];
+ c.innerHTML=Array.from({length:90},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%col.length]};animation-duration:${2.2+Math.random()*2.2}s;animation-delay:${Math.random()*.8}s;transform:rotate(${Math.random()*360}deg)"></i>`).join("");
+ document.body.appendChild(c);setTimeout(()=>c.remove(),5500);}
 function answer(k){if(G.locked)return;G.locked=true;stopTimer();const q=G.list[G.i];const t=Math.min((performance.now()-G.qStart)/1000,G.limit);
  const ok=k===q.c;curAns().push({id:q.id,t:q.t,k,ok,time:t});
  document.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;b.classList.add(i===q.c?"ok":i===k?"bad":"dim");});
@@ -323,22 +375,22 @@ function answer(k){if(G.locked)return;G.locked=true;stopTimer();const q=G.list[G
  if(G.mode==="duel"){af.innerHTML=`<p class="fb ${ok?"g":"r"}">${msg}</p>`;const g=G;setTimeout(()=>{if(G===g)next();},1000);}
  else{af.innerHTML=`<p class="fb ${ok?"g":"r"}">${msg}${ok?"":" Правильный ответ: "+esc(q.opts[q.c])}</p><button class="btn" data-act="nx" id="nx">${G.i+1<G.list.length?"Далее →":"Результаты"}</button>`;$("nx").focus();}}
 function next(){G.i++;if(G.i<G.list.length)return renderQ();if(G.mode==="duel"&&G.cur===0){G.cur=1;G.i=0;return handover();}G.mode==="duel"?duelResults():results();}
-function handover(){G.screen="hand";const P=G.players[G.cur];
+function handover(){G.screen="hand";const P=G.players[G.cur];G.list=P.list;
  app.innerHTML=`<div class="center"><div class="panel"><p class="kicker">Дуэль · ход ${G.cur+1} из 2 · ${esc(sname())}</p><h2>${esc(P.name)}</h2><p>${G.cur?`Передайте устройство игроку «${esc(P.name)}». Результат первого игрока пока скрыт — вопросы те же.`:`Отвечайте верно и быстро: на каждый вопрос 30 секунд, вопросов — ${G.list.length}. Затем передайте устройство сопернику.`}</p><div class="btns"><button class="btn ghost" data-act="rot">Повернуть экран</button><button class="btn big" data-act="go">Начать</button></div><p class="note">Автор: ${AUTHOR}</p></div></div>`;}
 
 function parReady(){G.screen="ready";const[a,b]=G.players.map(p=>esc(p.name));
  app.innerHTML=`<div class="center"><div class="panel"><p class="kicker">Параллельная дуэль · ${esc(sname())}</p><h2>${a} <span class="vs">vs</span> ${b}</h2><p>Оба игрока отвечают на один и тот же вопрос одновременно. На вопрос — 30 секунд. Побеждает тот, кто решит больше; при равенстве — кто быстрее.</p><ul><li>Телефон горизонтально: слева ${a}, справа ${b}.</li><li>Телефон вертикально: ${a} внизу, ${b} вверху.</li><li>На компьютере: ${a} — клавиши 1–4, ${b} — клавиши 7, 8, 9, 0.</li></ul><div class="btns"><button class="btn ghost" data-act="rot">Повернуть экран</button><button class="btn big" data-act="parGo" id="pg">Старт</button></div><p class="cd" id="cd" aria-live="polite"></p><p class="note">Автор: ${AUTHOR}</p></div></div>`;}
 function countdown(){$("pg").disabled=true;let n=3;const g=G,cd=$("cd");cd.textContent=n;const id=setInterval(()=>{if(G!==g)return clearInterval(id);n--;if(n>0)cd.textContent=n;else{clearInterval(id);renderPar();}},700);}
-function renderPar(){G.screen="par";const q=G.list[G.i],N=G.list.length;
- const side=p=>{const P=G.players[p];return`<section class="side s${p}"><div class="sh"><b>${esc(P.name)}</b><span class="pill" id="sc${p}">✓ ${P.answers.filter(a=>a.ok).length}</span><span class="keys">${p?"клавиши 7 8 9 0":"клавиши 1 2 3 4"}</span></div><p class="q">${esc(q.q)}</p><div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-act="opt" data-p="${p}" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("")}</div><p class="st" id="st${p}"></p></section>`;};
- app.innerHTML=`<div class="par${cfg.facing?" facing":""}">${side(0)}<div class="mid"><button class="icon" data-act="exit" aria-label="Выйти">${IC.x}</button><span class="count">${G.i+1}/${N}</span><span class="time" id="tm"></span><span class="tag">${esc(TOPICS[q.t])}</span><button class="icon" data-act="rot" aria-label="Горизонтальный режим">${IC.rot}</button></div>${side(1)}</div>`;
+function renderPar(){G.screen="par";const N=G.list.length;
+ const side=p=>{const P=G.players[p],q=P.list[G.i];return`<section class="side s${p}"><div class="sh"><b>${esc(P.name)}</b><span class="pill" id="sc${p}">✓ ${P.answers.filter(a=>a.ok).length}</span><span class="keys">${p?"клавиши 7 8 9 0":"клавиши 1 2 3 4"}</span></div><span class="tag">${esc(TOPICS[q.t])}</span><p class="q">${esc(q.q)}</p><div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-act="opt" data-p="${p}" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("")}</div><p class="st" id="st${p}"></p></section>`;};
+ app.innerHTML=`<div class="par${cfg.facing?" facing":""}">${side(0)}<div class="mid"><button class="icon" data-act="exit" aria-label="Выйти">${IC.x}</button><span class="count">${G.i+1}/${N}</span><span class="time" id="tm"></span><span class="tag">${esc(sname())}</span><button class="icon" data-act="rot" aria-label="Горизонтальный режим">${IC.rot}</button></div>${side(1)}</div>`;
  G.pend=[null,null];G.revealed=false;G.qStart=performance.now();
- startTick(()=>{const r=Math.max(0,G.limit-(performance.now()-G.qStart)/1000),tm=$("tm");if(!tm)return;tm.textContent=Math.ceil(r);tm.style.background=r<=10?"var(--bad)":"";if(r<=0)reveal();});}
+ startTick(()=>{const r=Math.max(0,G.limit-(performance.now()-G.qStart)/1000),tm=$("tm");if(!tm)return;tm.textContent=Math.ceil(r);tm.style.background=r<=10?"var(--bad)":"";tm.classList.toggle("warn",r<=10);if(r<=0)reveal();});}
 function parPick(p,k){if(G.revealed||G.pend[p])return;const t=Math.min((performance.now()-G.qStart)/1000,G.limit);G.pend[p]={k,t};
  document.querySelectorAll(`.s${p} .opt`).forEach((b,i)=>{b.disabled=true;if(i===k)b.classList.add("pick");});$("st"+p).textContent="Ответ принят · "+fmt(t);
  if(G.pend[0]&&G.pend[1])reveal();}
-function reveal(){if(G.revealed)return;G.revealed=true;stopTimer();const q=G.list[G.i];
- [0,1].forEach(p=>{const d=G.pend[p]||{k:-1,t:G.limit},ok=d.k===q.c,P=G.players[p];P.answers.push({id:q.id,t:q.t,k:d.k,ok,time:d.t});
+function reveal(){if(G.revealed)return;G.revealed=true;stopTimer();
+ [0,1].forEach(p=>{const P=G.players[p],q=P.list[G.i],d=G.pend[p]||{k:-1,t:G.limit},ok=d.k===q.c;P.answers.push({id:q.id,t:q.t,k:d.k,ok,time:d.t});
   document.querySelectorAll(`.s${p} .opt`).forEach((b,i)=>{b.disabled=true;b.classList.remove("pick");b.classList.add(i===q.c?"ok":i===d.k?"bad":"dim");});
   const st=$("st"+p);st.textContent=ok?"Верно! +1 · "+fmt(d.t):d.k<0?"Время вышло":"Неверно";st.style.color=ok?"var(--ok)":"var(--bad)";$("sc"+p).textContent="✓ "+P.answers.filter(a=>a.ok).length;});
  const g=G;setTimeout(()=>{if(G!==g)return;G.i++;G.i<G.list.length?renderPar():duelResults();},1700);}
@@ -362,7 +414,8 @@ function results(){G.screen="res";stopTimer();const A=G.answers,N=A.length,ok=A.
  <section><h3>Рекомендации</h3><ul class="rec">${recs(A).map(r=>`<li>${r}</li>`).join("")}</ul></section>
  <section><h3>Результат по темам</h3>${topicStats(A).map(trow).join("")}</section>
  ${wrong.length?`<section><details><summary>Ошибки (${wrong.length}) — посмотреть правильные ответы</summary><ol class="mist">${wrong.map(x=>`<li><p>${esc(x.q.q)}</p><p class="r">Ваш ответ: ${x.a.k<0?"нет ответа":esc(x.q.opts[x.a.k])}</p><p class="g">Правильно: ${esc(x.q.opts[x.q.c])}</p></li>`).join("")}</ol></details></section>`:""}
- ${endBtns((wrong.length?`<button class="btn" data-act="retry">Работа над ошибками</button>`:"")+`<button class="btn ghost" data-act="again">Новый тест</button>`)}</main>`;}
+ ${endBtns((wrong.length?`<button class="btn" data-act="retry">Работа над ошибками</button>`:"")+`<button class="btn ghost" data-act="again">Новый тест</button>`)}</main>`;
+ if(g.n>=4)confetti();}
 function duelResults(){G.screen="res";stopTimer();const N=G.list.length;
  const R=G.players.map(P=>{const ok=P.answers.filter(a=>a.ok).length,time=P.answers.reduce((s,a)=>s+a.time,0);return{P,ok,time,pct:Math.round(ok/N*100)};});
  const w=R[0].ok!==R[1].ok?(R[0].ok>R[1].ok?0:1):Math.abs(R[0].time-R[1].time)<.05?-1:(R[0].time<R[1].time?0:1);
@@ -370,8 +423,9 @@ function duelResults(){G.screen="res";stopTimer();const N=G.list.length;
  app.innerHTML=`${topBar(G.mode==="par"?"Итоги параллельной дуэли":"Итоги дуэли")}<main class="wrap res">
  <section class="win">${IC.cup}<div><h2>${w<0?"Ничья!":"Победитель: "+esc(R[w].P.name)}</h2><p>${why}</p></div></section>
  <section class="duo">${R.map((s,i)=>{const g=grade(s.pct),weak=topicStats(s.P.answers).filter(x=>x.ok/x.n<.7).slice(0,3);return`<div class="pc${i===w?" w":""}"><h3>${esc(s.P.name)} ${i===w?"<small>победитель</small>":""}</h3><div class="score"><div class="grade g${g.n}"><b>${g.n}</b><span>${g.w}</span></div><div><p><b>${s.ok} из ${N}</b> верно · ${s.pct}%</p><p>Время: ${fmt(s.time)}</p></div></div><p class="note">${weak.length?"Повторить: "+weak.map(x=>esc(TOPICS[x.t])).join("; "):s.pct===100?"Ни одной ошибки — превосходно!":"Слабых тем нет — так держать!"}</p></div>`;}).join("")}</section>
- <section><details><summary>Разбор вопросов</summary><table class="ptab"><thead><tr><th>Вопрос и правильный ответ</th><th class="m">${esc(R[0].P.name)}</th><th class="m">${esc(R[1].P.name)}</th></tr></thead><tbody>${G.list.map((q,i)=>`<tr><td>${esc(q.q)}<br><b class="yes">${esc(q.opts[q.c])}</b></td>${R.map(s=>{const a=s.P.answers[i];return`<td class="m ${a&&a.ok?"yes":"no"}">${a?(a.ok?"✓":"✗")+"<br>"+fmt(a.time):"—"}</td>`;}).join("")}</tr>`).join("")}</tbody></table></details></section>
- ${endBtns(`<button class="btn" data-act="again">Реванш</button>`)}</main>`;}
+ ${R.map(s=>`<section><details><summary>Разбор вопросов: ${esc(s.P.name)}</summary><table class="ptab"><thead><tr><th>Вопрос и правильный ответ</th><th class="m">Ответ</th></tr></thead><tbody>${s.P.list.map((q,i)=>{const a=s.P.answers[i];return`<tr><td>${esc(q.q)}<br><b class="yes">${esc(q.opts[q.c])}</b></td><td class="m ${a&&a.ok?"yes":"no"}">${a?(a.ok?"✓":"✗")+"<br>"+fmt(a.time):"—"}</td></tr>`;}).join("")}</tbody></table></details></section>`).join("")}
+ ${endBtns(`<button class="btn" data-act="again">Реванш</button>`)}</main>`;
+ confetti();}
 
 const ACT={
  home:()=>home(),subj:b=>{if(useSubj(b.dataset.k))subject();},mode:b=>setup(b.dataset.m),start:()=>start(),again:()=>start(),rot:()=>landscape(),
